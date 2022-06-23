@@ -2,6 +2,7 @@ import json
 import random
 from time import sleep
 import requests
+import os
 
 API_DO_LOGIN = "https://api.gamer.com.tw/mobile_app/user/v4/do_login.php"
 API_LOGOUT = "https://api.gamer.com.tw/mobile_app/user/v1/logout.php"
@@ -46,7 +47,7 @@ if __name__ == '__main__':
     session.cookies.set(DEFAULT_CSRF_COOKIE_KEY, csrfToken)
     session.headers = { 'User-Agent': DEFAULT_USER_AGENT, HEADER_ANDROID: 'tw.com.gamer.android.activecenter', HEADER_VERSION: '789' }
     
-    login('ahuangzai', 'AwEs6115308')
+    login(os.getenv('uid'), os.getenv('passwd'))
     signIn()
     signInAd()
     logout()

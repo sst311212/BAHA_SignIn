@@ -22,10 +22,16 @@ jobs:
           BAHA_ID: ${{ secrets.BAHA_ID }}
           BAHA_PW: ${{ secrets.BAHA_PW }}
           BAHA_CK: ${{ secrets.BAHA_CK }}
-        run: python baha_signin.py
+        run: python baha_signin.py >> $GITHUB_STEP_SUMMARY
         
       - uses: hmanzur/actions-set-secret@v2.0.0
         with:
           name: 'BAHA_CK'
           value: ${{ env.BAHA_CK }}
           token: ${{ secrets.REPO_TOKEN }}
+          visibility: 'private'
+          
+      - uses: GitRML/delete-workflow-runs@main
+        with:
+          retain_days: 3
+          keep_minimum_runs: 5

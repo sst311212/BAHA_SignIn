@@ -90,7 +90,7 @@ if __name__ == "__main__":
             BAHA_Cookie = base64.b64decode(BAHA_Cookie)
             BAHA_Cookie = zlib.decompress(BAHA_Cookie)
             BAHA_Cookie = json.loads(BAHA_Cookie.decode("UTF-8"))
-        except
+        except:
             pass
 
     session = requests.session()

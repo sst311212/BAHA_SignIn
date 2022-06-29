@@ -18,6 +18,7 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run python script
         env:
-          uid: ${{ secrets.uid }}
-          passwd: ${{ secrets.passwd }}
+          BAHA_ID: ${{ secrets.BAHA_ID }}
+          BAHA_PW: ${{ secrets.BAHA_PW }}
+          BAHA_CK: ${{ secrets.BAHA_CK }}
         run: python baha_signin.py

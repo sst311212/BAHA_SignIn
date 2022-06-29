@@ -16,6 +16,10 @@ jobs:
           python-version: 3.x
 
       - run: pip install -r requirements.txt
+      
+      - uses: szenius/set-timezone@v1.0
+        with:
+          timezoneLinux: "Asia/Taipei"
         
       - name: Signin
         env:
@@ -26,10 +30,10 @@ jobs:
         
       - uses: hmanzur/actions-set-secret@v2.0.0
         with:
+          visibility: 'private'
           name: 'BAHA_CK'
           value: ${{ env.BAHA_CK }}
           token: ${{ secrets.REPO_TOKEN }}
-          visibility: 'private'
           
       - uses: GitRML/delete-workflow-runs@main
         with:

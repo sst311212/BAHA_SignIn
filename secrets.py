@@ -3,14 +3,15 @@ import requests
 from base64 import b64encode
 from nacl import public, encoding
 
-GITHUB_API = "https://api.github.com/repos/sst311212/BAHA_SignIn/actions/secrets"
-
 class secrets(object):
 
     def __init__(self, gh_token):
+        rp_name = os.getenv("REPO_ID")
+        assert rp_name != None, "尚未設定 REPO_ID 變數"
+        self.api_url = f'https://api.github.com/repos/{rp_name}/actions/secrets'
         self.session = requests.session()
         self.session.headers.update({ "Authorization": f'token {gh_token}' })
-        response = self.session.get(f'{GITHUB_API}/public-key')
+        response = self.session.get(f'{self.api_url}/public-key')
         result = response.json()
         self.key = result.get("key")
         self.key_id = result.get("key_id")
@@ -25,5 +26,5 @@ class secrets(object):
         enc_data = self.encrypt_data(sc_data)
         req_data = { "encrypted_value": enc_data, "key_id": self.key_id }
         req_data = json.dumps(req_data)
-        self.session.put(f'{GITHUB_API}/{sc_name}', data=req_data)
+        self.session.put(f'{self.api_url}/{sc_name}', data=req_data)
         return

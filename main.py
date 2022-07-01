@@ -78,7 +78,7 @@ def DoSaveCookie():
     gh_url = f'https://api.github.com/repos/{GH_REPO}/actions/secrets'
     gh_key = gh.get(f'{gh_url}/public-key').json()
     
-    enc_key = public.PublicKey(gh_key.get("key"), encoding.Base64Encoder())
+    enc_key = public.PublicKey(gh_key.get("key").encode("UTF-8"), encoding.Base64Encoder())
     enc_box = public.SealedBox(enc_key)
     ck_data = enc_box.encrypt(ck_data).decode("UTF-8")
 

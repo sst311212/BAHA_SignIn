@@ -69,24 +69,23 @@ def DoSigninAD():
         print("領取雙倍巴幣完成")
 
 def DoSaveCookie():
-    ck_data = json.dumps(session.cookies.get_dict())
-    ck_data = zlib.compress(ck_data.encode("UTF-8"))
-    ck_data = base64.b64encode(ck_data)
-
     gh = requests.session()
     gh.headers.update({ "Authorization": f'token {GH_TOKEN}' })
     gh_url = f'https://api.github.com/repos/{GH_REPO}/actions/secrets'
     gh_key = gh.get(f'{gh_url}/public-key').json()
     
-    enc_key = public.PublicKey(gh_key.get("key").encode("UTF-8"), encoding.Base64Encoder())
+    enc_key = public.PublicKey(gh_key.get("key"), encoding.Base64Encoder())
     enc_box = public.SealedBox(enc_key)
-    ck_data = enc_box.encrypt(ck_data).decode("UTF-8")
+    
+    ck_data = json.dumps(session.cookies.get_dict())
+    ck_data = zlib.compress(ck_data.encode("UTF-8"))
+    ck_data = base64.b64encode(ck_data)
+    ck_data = enc_box.encrypt(ck_data)
+    ck_data = base64.b64encode(ck_data).decode("UTF-8")
 
     req_data = { "encrypted_value": ck_data, "key_id": gh_key.get("key_id") }
     req_data = json.dumps(req_data)
     gh.put(f'{gh_url}/BAHA_CK', data=req_data)
-
-    return
 
 if __name__ == "__main__":
     assert BAHA_ID != None, "尚未設定 BAHA_ID 變數"

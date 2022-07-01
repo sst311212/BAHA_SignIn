@@ -26,7 +26,7 @@ jobs:
           BAHA_ID: ${{ secrets.BAHA_ID }}
           BAHA_PW: ${{ secrets.BAHA_PW }}
           BAHA_CK: ${{ secrets.BAHA_CK }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
           GH_REPO: ${{ github.repository }}
         run: python main.py >> $GITHUB_STEP_SUMMARY
 

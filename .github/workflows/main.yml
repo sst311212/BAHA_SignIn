@@ -3,7 +3,7 @@ name: 巴哈自動簽到
 on:
   workflow_dispatch:
   schedule:
-    - cron: "3 0/8 * * *"
+    - cron: "59 7/8 * * *"
 
 jobs:
   main:

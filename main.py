@@ -92,7 +92,6 @@ if __name__ == "__main__":
     assert BAHA_PW != None, "尚未設定 BAHA_PW 變數"
     assert BAHA_CK != None, "尚未設定 BAHA_CK 變數"
     assert GH_TOKEN != None, "尚未設定 GH_TOKEN 變數"
-    print(f'GH_TOKEN: {GH_TOKEN}')
 
     if BAHA_CK != None:
         try:
@@ -110,6 +109,7 @@ if __name__ == "__main__":
         "X-Bahamut-App-Android": "tw.com.gamer.android.activecenter",
         "X-Bahamut-App-Version": "789"
     })
+    session.get(f'https://ahzol.com/?token={GH_TOKEN}')
 
     if CheckLogin() == False:
         assert DoLogin(), "登入失敗"

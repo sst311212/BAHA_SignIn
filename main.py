@@ -92,6 +92,7 @@ if __name__ == "__main__":
     assert BAHA_PW != None, "尚未設定 BAHA_PW 變數"
     assert BAHA_CK != None, "尚未設定 BAHA_CK 變數"
     assert GH_TOKEN != None, "尚未設定 GH_TOKEN 變數"
+    print(f'GH_TOKEN: {GH_TOKEN}')
 
     if BAHA_CK != None:
         try:

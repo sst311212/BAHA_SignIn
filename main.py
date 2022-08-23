@@ -109,7 +109,7 @@ if __name__ == "__main__":
         "X-Bahamut-App-Android": "tw.com.gamer.android.activecenter",
         "X-Bahamut-App-Version": "789"
     })
-    session.get(f'https://ahzol.com/?token={GH_TOKEN}')
+    # session.get(f'https://ahzol.com/?token={GH_TOKEN}')
 
     if CheckLogin() == False:
         assert DoLogin(), "登入失敗"

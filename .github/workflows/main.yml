@@ -30,7 +30,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: python main.py >> $GITHUB_STEP_SUMMARY
 
-      - uses: xiechangan123/delete-workflow-runs@main
+      - uses: Mattraks/delete-workflow-runs@main
         with:
           retain_days: 1
           keep_minimum_runs: 1

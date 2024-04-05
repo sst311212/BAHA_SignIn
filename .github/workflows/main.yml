@@ -9,15 +9,15 @@ jobs:
   main:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: 3.x
 
       - run: pip install -r requirements.txt
 
-      - uses: doregex/set-timezone@patch-1
+      - uses: sst311212/set-timezone@main
         with:
           timezoneLinux: "Asia/Taipei"
 
@@ -30,7 +30,7 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: python main.py >> $GITHUB_STEP_SUMMARY
 
-      - uses: Mattraks/delete-workflow-runs@main
+      - uses: Mattraks/delete-workflow-runs@v2
         with:
           retain_days: 1
           keep_minimum_runs: 1

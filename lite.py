@@ -14,7 +14,8 @@ API_DO_LOGIN = "https://api.gamer.com.tw/mobile_app/user/v4/do_login.php"
 
 API_CRYSTALINFO = "https://api.gamer.com.tw/lite/v1/get_crystal.php"
 API_CRYSTALCHARGE = "https://api.gamer.com.tw/lite/v1/crystal_charge.php"
-API_CRYSTALMISSION = "https://api.gamer.com.tw/lite/v2/conference_detall.php"
+API_ROOMINFO = "https://api.gamer.com.tw/lite/v1/conference_detail.php"
+API_ROOMMISSION = "https://api.gamer.com.tw/lite/v2/conference_detall.php"
 
 session: requests.Session = None
 
@@ -72,7 +73,7 @@ def GetCrystalInfo(jid, userid):
     return data.get("crystal")[0]
 
 def DoCrystalCharge(jid):
-    req_addr = f"{API_CRYSTALINFO}?jid={jid}"
+    req_addr = f"{API_ROOMINFO}?jid={jid}"
     response = session.get(req_addr)
     result = response.json()
 
@@ -84,7 +85,7 @@ def DoCrystalCharge(jid):
     if charge == None:
         return
 
-    userids = data.get("userids")
+    userids = charge.get("userids")
     if userids == None:
         return
 
@@ -120,7 +121,7 @@ def DoCrystalMission(jid, mid):
         "checkHash": m_hash,
         "bahamutCsrfToken": CSRF_TOKEN
     }
-    req_addr = f"{API_CRYSTALMISSION}?jid={jid}&type={type}"
+    req_addr = f"{API_ROOMMISSION}?jid={jid}&type={type}"
     response = session.post(req_addr, data=req_data)
     result = response.json()
 
@@ -137,11 +138,12 @@ def DoCrystalMissions():
         if not info.get("canGetExp"):
             continue
 
-        mission = info.get("mission")
-        if mission != None:
-            if not mission.get("isComplete"):
-                print(f"請先完成 [{mission.get("desc")}]")
-                break
+        #mission = info.get("mission")
+        #if mission != None:
+        #    desc = mission.get("desc")
+        #    if len(desc) > 0 and not mission.get("isComplete"):
+        #        print(f"請先完成 [{desc}]")
+        #        break
 
         for mission in info.get("daily"):
             if not mission.get("enable"):

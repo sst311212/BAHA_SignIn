@@ -14,7 +14,7 @@ SIGNIN = "https://api.gamer.com.tw/mobile_app/bahamut/v4/sign_in.php"
 SIGNIN_AD_FINISHED = "https://api.gamer.com.tw/mobile_app/bahamut/v1/sign_in_ad_finished.php"
 SIGNIN_AD_START = "https://api.gamer.com.tw/mobile_app/bahamut/v1/sign_in_ad_start.php"
 
-session:requests.session = None
+session: requests.Session = None
 
 BAHA_ID = os.getenv("BAHA_ID")
 BAHA_PW = os.getenv("BAHA_PW")
@@ -40,6 +40,7 @@ def DoLogin():
         "uid": BAHA_ID,
         "passwd": BAHA_PW
     }
+    session.cookies.clear()
     session.cookies.update({ "ckBahamutCsrfToken": CSRF_TOKEN })
     response = session.post(API_DO_LOGIN, data=req_data)
     result = response.json()
@@ -73,10 +74,10 @@ def DoSaveCookie():
     gh.headers.update({ "Authorization": f'token {GH_TOKEN}' })
     gh_url = f'https://api.github.com/repos/{GH_REPO}/actions/secrets'
     gh_key = gh.get(f'{gh_url}/public-key').json()
-    
+
     enc_key = public.PublicKey(gh_key.get("key"), encoding.Base64Encoder())
     enc_box = public.SealedBox(enc_key)
-    
+
     ck_data = json.dumps(session.cookies.get_dict())
     ck_data = zlib.compress(ck_data.encode("UTF-8"))
     ck_data = base64.b64encode(ck_data)
@@ -101,7 +102,7 @@ if __name__ == "__main__":
         except:
             BAHA_CK = {}
             pass
-    
+
     session = requests.session()
     session.cookies.update(BAHA_CK)
     session.headers.update({
@@ -114,7 +115,10 @@ if __name__ == "__main__":
     if CheckLogin() == False:
         assert DoLogin(), "登入失敗"
         CheckLogin()
-    
+
+    print("---- 巴哈姆特 論壇 簽到 ----")
     DoSignin()
     DoSigninAD()
+    print()
+
     DoSaveCookie()

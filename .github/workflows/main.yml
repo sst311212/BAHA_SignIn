@@ -28,7 +28,9 @@ jobs:
           BAHA_CK: ${{ secrets.BAHA_CK }}
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
           GH_REPO: ${{ github.repository }}
-        run: python main.py >> $GITHUB_STEP_SUMMARY
+        run: |
+          python main.py >> $GITHUB_STEP_SUMMARY
+          python lite.py >> $GITHUB_STEP_SUMMARY
 
       - uses: Mattraks/delete-workflow-runs@v2
         with:

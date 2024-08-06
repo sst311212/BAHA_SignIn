@@ -27,7 +27,6 @@ GH_REPO = os.getenv("GH_REPO")
 CSRF_TOKEN = "deadc0deed0cdaed"
 
 USER_ID = ""
-CJIDLIST = []
 CMIDLIST = [
     "cMissionDaily2",
     "cMissionDaily3",
@@ -44,9 +43,6 @@ def CheckLogin():
         return False
     global USER_ID
     USER_ID = result.get("data").get("userid")
-    crystals = result.get("data").get("crystals")
-    for elm in crystals:
-        CJIDLIST.append(elm.get("jid"))
     return True
 
 def DoLogin():
@@ -62,6 +58,15 @@ def DoLogin():
     if result.get("data") == None:
         return False
     return True
+
+def GetCrystalList(userid):
+    req_addr = f"{API_CRYSTALINFO}?userid={userid}"
+    response = session.get(req_addr)
+    result = response.json()
+    data = result.get("data")
+    if data == None:
+        return
+    return data.get("crystal")
 
 def GetCrystalInfo(jid, userid):
     req_addr = f"{API_CRYSTALINFO}?jid={jid}&userid={userid}"
@@ -131,10 +136,12 @@ def DoCrystalMission(jid, mid):
     return data
 
 def DoCrystalMissions():
-    for jid in CJIDLIST:
-        info = GetCrystalInfo(jid, USER_ID)
-        curExp = info.get("exp")
+    crystalList = GetCrystalList(USER_ID)
+    for crystal in crystalList:
+        jid = crystal.get("jid")
+        exp = crystal.get("exp")
 
+        info = GetCrystalInfo(jid, USER_ID)
         if not info.get("canGetExp"):
             continue
 
@@ -169,9 +176,9 @@ def DoCrystalMissions():
                 DoCrystalMission(jid, mid)
 
         info = GetCrystalInfo(jid, USER_ID)
-        addExp = info.get("exp") - curExp
+        exp = info.get("exp") - exp
 
-        print(f"板塊 [{info.get("name")}] 已增加 {addExp} 經驗值")
+        print(f"板塊 [{info.get("name")}] 已增加 {exp} 經驗值")
 
 def DoSaveCookie():
     gh = requests.session()

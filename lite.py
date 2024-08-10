@@ -137,11 +137,13 @@ def DoCrystalMission(jid, mid):
 
 def DoCrystalMissions():
     crystalList = GetCrystalList(USER_ID)
+    time.sleep(0.2)
     for crystal in crystalList:
         jid = crystal.get("jid")
         exp = crystal.get("exp")
 
         info = GetCrystalInfo(jid, USER_ID)
+        time.sleep(0.2)
         if not info.get("canGetExp"):
             continue
 
@@ -170,12 +172,14 @@ def DoCrystalMissions():
 
             mid = mission.get("mid")
             value = mission.get("currentValue")
-            if mid == "cMissionWeekly1" and value >= 3:
+            weekly1 = (mid == "cMissionWeekly1" and value >= 3)
+            weekly2 = (mid == "cMissionWeekly2" and value >= 7)
+            if weekly1 or weekly2:
                 DoCrystalMission(jid, mid)
-            if mid == "cMissionWeekly2" and value >= 7:
-                DoCrystalMission(jid, mid)
+                time.sleep(0.5)
 
         info = GetCrystalInfo(jid, USER_ID)
+        time.sleep(0.2)
         exp = info.get("exp") - exp
 
         print(f"板塊 [{info.get("name")}] 已增加 {exp} 經驗值")

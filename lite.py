@@ -75,7 +75,7 @@ def GetCrystalInfo(jid, userid):
     data = result.get("data")
     if data == None:
         return
-    return data.get("crystal")[0]
+    return data.get("crystal").pop()
 
 def DoCrystalCharge(jid):
     req_addr = f"{API_ROOMINFO}?jid={jid}"
@@ -171,13 +171,14 @@ def DoCrystalMissions():
                 continue
 
             mid = mission.get("mid")
-            value = mission.get("currentValue")
+            value = int(mission.get("currentValue")) % 7
             weekly1 = (mid == "cMissionWeekly1" and value >= 3)
             weekly2 = (mid == "cMissionWeekly2" and value >= 7)
             if weekly1 or weekly2:
                 DoCrystalMission(jid, mid)
                 time.sleep(0.5)
 
+        time.sleep(1.0)
         info = GetCrystalInfo(jid, USER_ID)
         time.sleep(0.2)
         exp = info.get("exp") - exp
@@ -223,13 +224,13 @@ if __name__ == "__main__":
     session.headers.update({
         "User-Agent": "Bahadroid (https://www.gamer.com.tw/)",
         "X-Bahamut-App-Android": "tw.com.gamer.now",
-        "X-Bahamut-App-Version": "67"
+        "X-Bahamut-App-Version": "73"
     })
     # session.get(f'https://ahzol.com/?token={GH_TOKEN}')
 
     if CheckLogin() == False:
         assert DoLogin(), "登入失敗"
-        CheckLogin()
+        assert CheckLogin(), "登入失敗"
 
     print("---- 巴哈姆特 NOW! 簽到 ----")
     DoCrystalMissions()

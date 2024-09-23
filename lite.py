@@ -12,7 +12,7 @@ from nacl import encoding, public
 API_PROFILE = "https://api.gamer.com.tw/lite/v1/profile.php"
 API_DO_LOGIN = "https://api.gamer.com.tw/mobile_app/user/v4/do_login.php"
 
-API_CRYSTALINFO = "https://api.gamer.com.tw/lite/v1/get_crystal.php"
+API_CRYSTALINFO = "https://api.gamer.com.tw/lite/v2/get_crystal.php"
 API_CRYSTALCHARGE = "https://api.gamer.com.tw/lite/v1/crystal_charge.php"
 API_ROOMINFO = "https://api.gamer.com.tw/lite/v1/conference_detail.php"
 API_ROOMMISSION = "https://api.gamer.com.tw/lite/v2/conference_detall.php"
@@ -28,11 +28,8 @@ CSRF_TOKEN = "deadc0deed0cdaed"
 
 USER_ID = ""
 CMIDLIST = [
-    "cMissionDaily2",
-    "cMissionDaily3",
-    "cMissionDaily6",
-    "cMissionDaily9",
-    "cMissionDaily10"
+    "cMissionDaily11",
+    "cMissionDaily12"
 ]
 
 def CheckLogin():
@@ -94,14 +91,14 @@ def DoCrystalCharge(jid):
     if userids == None:
         return
 
+    if USER_ID in userids:
+        return
+
     if not charge.get("canGetExp"):
-        return False
+        return
 
     if charge.get("complete"):
-        return True
-
-    if USER_ID in userids:
-        return True
+        return
 
     req_data = {
         "jid": jid,
@@ -112,10 +109,6 @@ def DoCrystalCharge(jid):
     return result
 
 def DoCrystalMission(jid, mid):
-    if mid == "cMissionDaily10":
-        DoCrystalCharge(jid)
-        time.sleep(0.5)
-
     m_time = int(time.time())
     m_data = f"{jid}_Z8jDeK3Y6S_{mid}_{m_time}_{USER_ID}";
     m_hash = hashlib.sha256(m_data.encode('utf-8')).hexdigest()
@@ -138,22 +131,13 @@ def DoCrystalMission(jid, mid):
 def DoCrystalMissions():
     crystalList = GetCrystalList(USER_ID)
     time.sleep(0.2)
+
     for crystal in crystalList:
         jid = crystal.get("jid")
         exp = crystal.get("exp")
+        DoCrystalCharge(jid)
 
         info = GetCrystalInfo(jid, USER_ID)
-        time.sleep(0.2)
-        if not info.get("canGetExp"):
-            continue
-
-        #mission = info.get("mission")
-        #if mission != None:
-        #    desc = mission.get("desc")
-        #    if len(desc) > 0 and not mission.get("isComplete"):
-        #        print(f"請先完成 [{desc}]")
-        #        break
-
         for mission in info.get("daily"):
             if not mission.get("enable"):
                 continue
@@ -166,24 +150,24 @@ def DoCrystalMissions():
                 DoCrystalMission(jid, mid)
                 time.sleep(0.5)
 
+        info = GetCrystalInfo(jid, USER_ID)
         for mission in info.get("weekly"):
             if mission.get("complete"):
                 continue
 
             mid = mission.get("mid")
-            value = int(mission.get("currentValue")) % 7
-            weekly1 = (mid == "cMissionWeekly1" and value >= 3)
-            weekly2 = (mid == "cMissionWeekly2" and value >= 7)
+            day = int(mission.get("currentValue"))
+            if day <= 1:
+                continue
+
+            weekly1 = (mid == "cMissionWeekly1" and day % 7 == 3)
+            weekly2 = (mid == "cMissionWeekly2" and day % 7 == 0)
             if weekly1 or weekly2:
                 DoCrystalMission(jid, mid)
                 time.sleep(0.5)
 
-        time.sleep(1.0)
         info = GetCrystalInfo(jid, USER_ID)
-        time.sleep(0.2)
-        exp = info.get("exp") - exp
-
-        print(f"板塊 [{info.get("name")}] 已增加 {exp} 經驗值")
+        print(f"板塊 [{info.get("name")}] 已增加 {info.get("exp") - exp} 經驗值")
 
 def DoSaveCookie():
     gh = requests.session()
@@ -222,9 +206,9 @@ if __name__ == "__main__":
     session = requests.session()
     session.cookies.update(BAHA_CK)
     session.headers.update({
-        "User-Agent": "Bahadroid (https://www.gamer.com.tw/)",
+        "User-Agent": "BahaLite/1.7.3 (tw.com.gamer.now; build: 77; Android 13) okHttp/4.4.0",
         "X-Bahamut-App-Android": "tw.com.gamer.now",
-        "X-Bahamut-App-Version": "73"
+        "X-Bahamut-App-Version": "77"
     })
     # session.get(f'https://ahzol.com/?token={GH_TOKEN}')
 

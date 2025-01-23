@@ -6,8 +6,8 @@ import time
 import zlib
 import base64
 import hashlib
-import requests
 from nacl import encoding, public
+from httpx import Client
 
 API_PROFILE = "https://api.gamer.com.tw/lite/v1/profile.php"
 API_DO_LOGIN = "https://api.gamer.com.tw/mobile_app/user/v4/do_login.php"
@@ -17,7 +17,7 @@ API_CRYSTALCHARGE = "https://api.gamer.com.tw/lite/v1/crystal_charge.php"
 API_ROOMINFO = "https://api.gamer.com.tw/lite/v1/conference_detail.php"
 API_ROOMMISSION = "https://api.gamer.com.tw/lite/v2/conference_detall.php"
 
-session: requests.Session = None
+session: Client = None
 
 BAHA_ID = os.getenv("BAHA_ID")
 BAHA_PW = os.getenv("BAHA_PW")
@@ -27,7 +27,7 @@ GH_REPO = os.getenv("GH_REPO")
 CSRF_TOKEN = "deadc0deed0cdaed"
 
 USER_ID = ""
-CMIDLIST = [
+CMIDLST = [
     "cMissionDaily11",
     "cMissionDaily12"
 ]
@@ -49,7 +49,7 @@ def DoLogin():
         "passwd": BAHA_PW
     }
     session.cookies.clear()
-    session.cookies.update({ "ckBahamutCsrfToken": CSRF_TOKEN })
+    session.cookies.set("ckBahamutCsrfToken", CSRF_TOKEN, ".gamer.com.tw")
     response = session.post(API_DO_LOGIN, data=req_data)
     result = response.json()
     if result.get("data") == None:
@@ -136,41 +136,48 @@ def DoCrystalMissions():
         jid = crystal.get("jid")
         exp = crystal.get("exp")
         DoCrystalCharge(jid)
+        time.sleep(0.5)
 
         info = GetCrystalInfo(jid, USER_ID)
+        time.sleep(0.2)
+        if not info.get("canGetExp"):
+            continue
+
         for mission in info.get("daily"):
             if not mission.get("enable"):
                 continue
-
             if mission.get("complete"):
+                continue
+            if mission.get("currentValue"):
                 continue
 
             mid = mission.get("mid")
-            if mid in CMIDLIST:
+            if mid in CMIDLST:
                 DoCrystalMission(jid, mid)
                 time.sleep(0.5)
 
+        #info = GetCrystalInfo(jid, USER_ID)
+        #for mission in info.get("weekly"):
+        #    if mission.get("complete"):
+        #        continue
+
+        #    mid = mission.get("mid")
+        #    day = int(mission.get("currentValue"))
+        #    if day <= 1:
+        #        continue
+
+        #    weekly1 = (mid == "cMissionWeekly1" and day % 7 == 3)
+        #    weekly2 = (mid == "cMissionWeekly2" and day % 7 == 0)
+        #    if weekly1 or weekly2:
+        #        DoCrystalMission(jid, mid)
+        #        time.sleep(0.5)
+
         info = GetCrystalInfo(jid, USER_ID)
-        for mission in info.get("weekly"):
-            if mission.get("complete"):
-                continue
-
-            mid = mission.get("mid")
-            day = int(mission.get("currentValue"))
-            if day <= 1:
-                continue
-
-            weekly1 = (mid == "cMissionWeekly1" and day % 7 == 3)
-            weekly2 = (mid == "cMissionWeekly2" and day % 7 == 0)
-            if weekly1 or weekly2:
-                DoCrystalMission(jid, mid)
-                time.sleep(0.5)
-
-        info = GetCrystalInfo(jid, USER_ID)
+        time.sleep(0.2)
         print(f"板塊 [{info.get("name")}] 已增加 {info.get("exp") - exp} 經驗值")
 
 def DoSaveCookie():
-    gh = requests.session()
+    gh = Client(http2=True)
     gh.headers.update({ "Authorization": f'token {GH_TOKEN}' })
     gh_url = f'https://api.github.com/repos/{GH_REPO}/actions/secrets'
     gh_key = gh.get(f'{gh_url}/public-key').json()
@@ -178,7 +185,8 @@ def DoSaveCookie():
     enc_key = public.PublicKey(gh_key.get("key"), encoding.Base64Encoder())
     enc_box = public.SealedBox(enc_key)
 
-    ck_data = json.dumps(session.cookies.get_dict())
+    ck_data = session.cookies.items()
+    ck_data = json.dumps(dict(ck_data))
     ck_data = zlib.compress(ck_data.encode("UTF-8"))
     ck_data = base64.b64encode(ck_data)
     ck_data = enc_box.encrypt(ck_data)
@@ -203,12 +211,13 @@ if __name__ == "__main__":
             BAHA_CK = {}
             pass
 
-    session = requests.session()
-    session.cookies.update(BAHA_CK)
+    session = Client(http2=True)
+    for (k,v) in BAHA_CK.items():
+        session.cookies.set(k, v, ".gamer.com.tw")
     session.headers.update({
-        "User-Agent": "BahaLite/1.7.3 (tw.com.gamer.now; build: 77; Android 13) okHttp/4.4.0",
+        "User-Agent": "BahaLite/1.8.9 (tw.com.gamer.now; build: 100; Android 13) okHttp/4.4.0",
         "X-Bahamut-App-Android": "tw.com.gamer.now",
-        "X-Bahamut-App-Version": "77"
+        "X-Bahamut-App-Version": "100"
     })
     # session.get(f'https://ahzol.com/?token={GH_TOKEN}')
 

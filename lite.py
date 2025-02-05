@@ -16,6 +16,7 @@ API_CRYSTALINFO = "https://api.gamer.com.tw/lite/v2/get_crystal.php"
 API_CRYSTALCHARGE = "https://api.gamer.com.tw/lite/v1/crystal_charge.php"
 API_ROOMINFO = "https://api.gamer.com.tw/lite/v1/conference_detail.php"
 API_ROOMMISSION = "https://api.gamer.com.tw/lite/v2/conference_detall.php"
+API_LIKESOMEONE = "https://api.gamer.com.tw/lite/v1/like_crystal.php"
 
 session: Client = None
 
@@ -128,6 +129,20 @@ def DoCrystalMission(jid, mid):
         return
     return data
 
+def DoLikeLittleCard(jid, userid):
+    req_data = {
+        'jid': jid,
+        'userid': userid,
+        'bahamutCsrfToken': CSRF_TOKEN
+    }
+    response = session.post(API_LIKESOMEONE, data=req_data)
+    result = response.json()
+
+    data = result.get("data")
+    if data == None:
+        return
+    return data
+
 def DoCrystalMissions():
     crystalList = GetCrystalList(USER_ID)
     time.sleep(0.2)
@@ -142,6 +157,12 @@ def DoCrystalMissions():
         time.sleep(0.2)
         if not info.get("canGetExp"):
             continue
+
+        like_user = "sabpprook"
+        user_info = GetCrystalInfo(jid, like_user)
+        time.sleep(0.2)
+        if user_info.get('canLike'):
+            DoLikeLittleCard(jid, like_user)
 
         for mission in info.get("daily"):
             if not mission.get("enable"):

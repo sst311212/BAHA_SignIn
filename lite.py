@@ -37,10 +37,11 @@ def CheckLogin():
     response = session.get(API_PROFILE)
     result = response.json()
     data = result.get("data")
-    if data == None:
+    if not data:
+        print("Error: Invalid data at CheckLogin")
         return False
     global USER_ID
-    USER_ID = result.get("data").get("userid")
+    USER_ID = data.get("userid")
     return True
 
 def DoLogin():
@@ -53,7 +54,8 @@ def DoLogin():
     session.cookies.set("ckBahamutCsrfToken", CSRF_TOKEN, ".gamer.com.tw")
     response = session.post(API_DO_LOGIN, data=req_data)
     result = response.json()
-    if result.get("data") == None:
+    if not result.get("data"):
+        print("Error: Invalid data at DoLogin")
         return False
     return True
 
@@ -62,7 +64,8 @@ def GetCrystalList(userid):
     response = session.get(req_addr)
     result = response.json()
     data = result.get("data")
-    if data == None:
+    if not data:
+        print("Error: Invalid data at GetCrystalList")
         return
     return data.get("crystal")
 
@@ -71,7 +74,8 @@ def GetCrystalInfo(jid, userid):
     response = session.get(req_addr)
     result = response.json()
     data = result.get("data")
-    if data == None:
+    if not data:
+        print("Error: Invalid data at GetCrystalInfo")
         return
     return data.get("crystal").pop()
 
@@ -81,15 +85,18 @@ def DoCrystalCharge(jid):
     result = response.json()
 
     data = result.get("data")
-    if data == None:
+    if not data:
+        print("Error: Invalid data at DoCrystalCharge")
         return
 
     charge = data.get("charge")
-    if charge == None:
+    if not charge:
+        print("Error: Invalid data.charge at DoCrystalCharge")
         return
 
     userids = charge.get("userids")
-    if userids == None:
+    if not userids:
+        print("Error: Invalid data.charge.userids at DoCrystalCharge")
         return
 
     if USER_ID in userids:
@@ -125,7 +132,8 @@ def DoCrystalMission(jid, mid):
     result = response.json()
 
     data = result.get("data")
-    if data == None:
+    if not data:
+        print("Error: Invalid data at DoCrystalMission")
         return
     return data
 
@@ -139,35 +147,49 @@ def DoLikeLittleCard(jid, userid):
     result = response.json()
 
     data = result.get("data")
-    if data == None:
+    if not data:
+        print("Error: Invalid data at DoLikeLittleCard")
         return
     return data
 
 def DoCrystalMissions():
     crystalList = GetCrystalList(USER_ID)
+    if not crystalList:
+        print("Error: Invalid crystalList at DoCrystalMissions")
+        return
     time.sleep(0.2)
 
     for crystal in crystalList:
+        print(f"板塊 [{crystal.get('name')}] 簽到中...")
         jid = crystal.get("jid")
         exp = crystal.get("exp")
         DoCrystalCharge(jid)
         time.sleep(0.5)
 
         info = GetCrystalInfo(jid, USER_ID)
-        time.sleep(0.2)
+        if not info:
+            print("Error: Invalid info at DoCrystalMissions")
+            continue
         if not info.get("canGetExp"):
             continue
+        time.sleep(0.2)
 
         like_user = "sabpprook"
         user_info = GetCrystalInfo(jid, like_user)
         time.sleep(0.2)
-        if user_info.get('canLike'):
+        if not user_info:
+            print("Error: Invalid user_info at DoCrystalMissions")
+            continue
+        if user_info.get("canLike"):
             DoLikeLittleCard(jid, like_user)
+            time.sleep(0.5)
 
         for mission in info.get("daily"):
             if not mission.get("enable"):
+                print(f" - {mission.get('desc')} 尚未開放")
                 continue
             if mission.get("complete"):
+                print(f" - {mission.get('desc')} 已完成任務")
                 continue
             if mission.get("currentValue"):
                 continue
@@ -176,6 +198,7 @@ def DoCrystalMissions():
             if mid in CMIDLST:
                 DoCrystalMission(jid, mid)
                 time.sleep(0.5)
+                print(f" - {mission.get('desc')} 任務完成")
 
         #info = GetCrystalInfo(jid, USER_ID)
         #for mission in info.get("weekly"):
@@ -193,9 +216,12 @@ def DoCrystalMissions():
         #        DoCrystalMission(jid, mid)
         #        time.sleep(0.5)
 
-        info = GetCrystalInfo(jid, USER_ID)
+        last_info = GetCrystalInfo(jid, USER_ID)
+        if not last_info:
+            print("Error: Invalid last_info at DoCrystalMissions")
+            continue
         time.sleep(0.2)
-        print(f"板塊 [{info.get("name")}] 已增加 {info.get("exp") - exp} 經驗值")
+        print(f"板塊 [{last_info.get('name')}] 已增加 {last_info.get('exp') - exp} 經驗值\n")
 
 def DoSaveCookie():
     gh = Client(http2=True)
@@ -230,7 +256,6 @@ if __name__ == "__main__":
             BAHA_CK = json.loads(BAHA_CK)
         except:
             BAHA_CK = {}
-            pass
 
     session = Client(http2=True)
     for (k,v) in BAHA_CK.items():

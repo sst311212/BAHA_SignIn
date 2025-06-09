@@ -25,17 +25,25 @@ CSRF_TOKEN = "deadc0deed0cdaed"
 
 def CheckLogin():
     response = session.get(PROFILE)
-    result = response.json()
-    data = result.get("data")
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at CheckLogin")
         return False
+
     if not data.get("login"):
         return False
+
     print(f'帳號：{data.get("userid")}')
     print(f'巴幣：{data.get("gold")}')
     print(f'簽到天數：{data.get("signDays")}')
     print()
+
     return True
 
 def DoLogin():
@@ -47,45 +55,72 @@ def DoLogin():
     session.cookies.clear()
     session.cookies.set("ckBahamutCsrfToken", CSRF_TOKEN, ".gamer.com.tw")
     response = session.post(API_DO_LOGIN, data=req_data)
-    result = response.json()
-    if not result.get("data"):
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
+    if not data:
         print("Error: Invalid data at DoLogin")
         return False
+
     return True
 
 def DoSignin():
     req_data = { "bahamutCsrfToken": CSRF_TOKEN }
     response = session.post(SIGNIN, data=req_data)
-    result = response.json()
-    data = result.get("data")
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at DoSignin")
         return
+
     result = data.get("result")
     if not result:
         print("Error: Invalid data.result at DoSignin")
         return
+
     print(result.get("gift"))
     print()
 
 def DoSigninAD():
     req_data = { "bahamutCsrfToken": CSRF_TOKEN }
     response = session.post(SIGNIN_AD_START, data=req_data)
-    result = response.json()
-    data = result.get("data")
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at DoSigninAD")
         return
+
     if data.get("finished") == 1:
         print("已領取雙倍巴幣")
         return
+    
     time.sleep(10)
     response = session.post(SIGNIN_AD_FINISHED, data=req_data)
-    result = response.json()
-    data = result.get("data")
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at DoSigninAD")
         return
+
     if data.get("finished") == 1:
         print("領取雙倍巴幣完成")
 

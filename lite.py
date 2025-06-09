@@ -35,13 +35,20 @@ CMIDLST = [
 
 def CheckLogin():
     response = session.get(API_PROFILE)
-    result = response.json()
-    data = result.get("data")
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at CheckLogin")
         return False
+
     global USER_ID
     USER_ID = data.get("userid")
+
     return True
 
 def DoLogin():
@@ -53,38 +60,61 @@ def DoLogin():
     session.cookies.clear()
     session.cookies.set("ckBahamutCsrfToken", CSRF_TOKEN, ".gamer.com.tw")
     response = session.post(API_DO_LOGIN, data=req_data)
-    result = response.json()
-    if not result.get("data"):
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
+    if not data:
         print("Error: Invalid data at DoLogin")
         return False
+
     return True
 
 def GetCrystalList(userid):
     req_addr = f"{API_CRYSTALINFO}?userid={userid}"
     response = session.get(req_addr)
-    result = response.json()
-    data = result.get("data")
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at GetCrystalList")
         return
+
     return data.get("crystal")
 
 def GetCrystalInfo(jid, userid):
     req_addr = f"{API_CRYSTALINFO}?jid={jid}&userid={userid}"
     response = session.get(req_addr)
-    result = response.json()
-    data = result.get("data")
+
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at GetCrystalInfo")
         return
+
     return data.get("crystal").pop()
 
 def DoCrystalCharge(jid):
     req_addr = f"{API_ROOMINFO}?jid={jid}"
     response = session.get(req_addr)
-    result = response.json()
 
-    data = result.get("data")
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at DoCrystalCharge")
         return
@@ -129,12 +159,17 @@ def DoCrystalMission(jid, mid):
     }
     req_addr = f"{API_ROOMMISSION}?jid={jid}&type={type}"
     response = session.post(req_addr, data=req_data)
-    result = response.json()
 
-    data = result.get("data")
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at DoCrystalMission")
         return
+
     return data
 
 def DoLikeLittleCard(jid, userid):
@@ -144,12 +179,17 @@ def DoLikeLittleCard(jid, userid):
         'bahamutCsrfToken': CSRF_TOKEN
     }
     response = session.post(API_LIKESOMEONE, data=req_data)
-    result = response.json()
 
-    data = result.get("data")
+    try:
+        result = response.json()
+        data = result.get("data")
+    except:
+        data = None
+
     if not data:
         print("Error: Invalid data at DoLikeLittleCard")
         return
+
     return data
 
 def DoCrystalMissions():
@@ -157,22 +197,24 @@ def DoCrystalMissions():
     if not crystalList:
         print("Error: Invalid crystalList at DoCrystalMissions")
         return
+
     time.sleep(0.2)
 
     for crystal in crystalList:
         print(f"板塊 [{crystal.get('name')}] 簽到中...")
         jid = crystal.get("jid")
         exp = crystal.get("exp")
+
         DoCrystalCharge(jid)
         time.sleep(0.5)
 
         info = GetCrystalInfo(jid, USER_ID)
+        time.sleep(0.2)
         if not info:
             print("Error: Invalid info at DoCrystalMissions")
             continue
         if not info.get("canGetExp"):
             continue
-        time.sleep(0.2)
 
         like_user = "sabpprook"
         user_info = GetCrystalInfo(jid, like_user)
@@ -217,10 +259,10 @@ def DoCrystalMissions():
         #        time.sleep(0.5)
 
         last_info = GetCrystalInfo(jid, USER_ID)
+        time.sleep(0.2)
         if not last_info:
             print("Error: Invalid last_info at DoCrystalMissions")
             continue
-        time.sleep(0.2)
         print(f"板塊 [{last_info.get('name')}] 已增加 {last_info.get('exp') - exp} 經驗值\n")
 
 def DoSaveCookie():

@@ -32,6 +32,20 @@ CMIDLST = [
     "cMissionDaily11",
     "cMissionDaily12"
 ]
+ROOM_INFO = {
+    "baha_muc_27578878304976896@conference.lite.gamer.com.tw": { "on": True, "name": "Action 對魔忍" },
+    "baha_muc_27575941495762944@conference.lite.gamer.com.tw": { "on": True, "name": "電腦應用綜合討論" },
+    "baha_muc_27575915394621440@conference.lite.gamer.com.tw": { "on": True, "name": "Steam 綜合討論板" },
+    "baha_muc_27575913953267712@conference.lite.gamer.com.tw": { "on": True, "name": "虛擬 Youtuber（Vtuber）" },
+    "baha_muc_27585665594105856@conference.lite.gamer.com.tw": { "on": False, "name": "俠盜獵車手 系列" },
+    "baha_muc_27586048579903488@conference.lite.gamer.com.tw": { "on": True, "name": "異塵餘生 系列" },
+    "baha_muc_27579020473270272@conference.lite.gamer.com.tw": { "on": True, "name": "艾爾登法環 系列" },
+    "baha_muc_27575399798300672@conference.lite.gamer.com.tw": { "on": True, "name": "第一繼承者" },
+    "baha_muc_27585532282859520@conference.lite.gamer.com.tw": { "on": True, "name": "魔物獵人 系列" },
+    "baha_muc_27585745477718016@conference.lite.gamer.com.tw": { "on": True, "name": "RO 仙境傳說 Online" },
+    "baha_muc_167418138984488960@conference.lite.gamer.com.tw": { "on": False, "name": "28 週年超級電玩大亂鬥" },
+    "baha_muc_325418354308091904@conference.lite.gamer.com.tw": { "on": True, "name": "29 週年站聚勇者集結！" },
+}
 
 def CheckLogin():
     response = session.get(API_PROFILE)
@@ -201,10 +215,14 @@ def DoCrystalMissions():
     time.sleep(0.2)
 
     for crystal in crystalList:
-        print(f"板塊 [{crystal.get('name')}] 簽到中...")
         jid = crystal.get("jid")
         exp = crystal.get("exp")
 
+        ifo = ROOM_INFO[jid]
+        if not ifo or not ifo["on"]:
+            continue
+
+        print(f"板塊 [{crystal.get('name')}] 簽到中...")
         DoCrystalCharge(jid)
         time.sleep(0.5)
 

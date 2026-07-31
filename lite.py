@@ -45,6 +45,7 @@ ROOM_INFO = {
     "baha_muc_27585745477718016@conference.lite.gamer.com.tw": { "on": True, "name": "RO 仙境傳說 Online" },
     "baha_muc_167418138984488960@conference.lite.gamer.com.tw": { "on": False, "name": "28 週年超級電玩大亂鬥" },
     "baha_muc_325418354308091904@conference.lite.gamer.com.tw": { "on": True, "name": "29 週年站聚勇者集結！" },
+    "baha_muc_395361590908096513@conference.lite.gamer.com.tw": { "on": False, "name": "勇者天梯榜觀眾席" },
 }
 
 def CheckLogin():
@@ -218,8 +219,8 @@ def DoCrystalMissions():
         jid = crystal.get("jid")
         exp = crystal.get("exp")
 
-        ifo = ROOM_INFO[jid]
-        if not ifo or not ifo["on"]:
+        ifo = ROOM_INFO.get(jid)
+        if not ifo or not ifo.get("on"):
             continue
 
         print(f"板塊 [{crystal.get('name')}] 簽到中...")

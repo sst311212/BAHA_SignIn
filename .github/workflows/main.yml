@@ -9,18 +9,13 @@ jobs:
   main:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.13'
+          python-version: '3.14'
           cache: 'pip'
-
       - run: pip install -r requirements.txt
-
-      - uses: sst311212/set-timezone@main
-        with:
-          timezoneLinux: 'Asia/Taipei'
 
       - name: Signin
         env:
@@ -33,7 +28,7 @@ jobs:
           python main.py >> $GITHUB_STEP_SUMMARY
           python lite.py >> $GITHUB_STEP_SUMMARY
 
-      - uses: Mattraks/delete-workflow-runs@v2
+      - uses: Mattraks/delete-workflow-runs@v2.1.0
         with:
           retain_days: 7
           keep_minimum_runs: 3

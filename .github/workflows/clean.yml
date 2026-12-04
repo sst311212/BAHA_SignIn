@@ -1,0 +1,16 @@
+name: 清除簽到記錄
+
+on:
+  schedule:
+    - cron: '5 8 */5 * *'
+
+jobs:
+  main:
+    runs-on: ubuntu-slim
+    steps:
+      - name: Delete workflow runs
+        uses: Mattraks/delete-workflow-runs@v2.1.0
+        with:
+          retain_days: 7
+          keep_minimum_runs: 3
+          use_daily_retention: 'true'

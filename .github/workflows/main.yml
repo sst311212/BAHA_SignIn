@@ -3,11 +3,11 @@ name: 巴哈自動簽到
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 */8 * * *'
+    - cron: '5 */6 * * *'
 
 jobs:
   main:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-latest
     env:
       BAHA_ID: ${{ secrets.BAHA_ID }}
       BAHA_PW: ${{ secrets.BAHA_PW }}
@@ -21,7 +21,9 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-      - run: pip install -r requirements.txt
+
+      - name: Install python modules
+        run: pip install -r requirements.txt
 
       - name: Signin (Main)
         run: python main.py >> $GITHUB_STEP_SUMMARY
@@ -29,9 +31,3 @@ jobs:
       - name: Signin (Lite)
         if: ${{ !cancelled() }}
         run: python lite.py >> $GITHUB_STEP_SUMMARY
-
-      - uses: Mattraks/delete-workflow-runs@v2.1.0
-        with:
-          retain_days: 7
-          keep_minimum_runs: 3
-          use_daily_retention: 'true'

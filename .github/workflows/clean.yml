@@ -3,6 +3,7 @@ name: 清除簽到記錄
 on:
   schedule:
     - cron: '5 8 */5 * *'
+      timezone: "Asia/Taipei"
 
 jobs:
   main:

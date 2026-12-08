@@ -3,7 +3,8 @@ name: 巴哈自動簽到
 on:
   workflow_dispatch:
   schedule:
-    - cron: '5 */6 * * *'
+    - cron: '5 5/8 * * *'
+      timezone: "Asia/Taipei"
 
 jobs:
   main:
